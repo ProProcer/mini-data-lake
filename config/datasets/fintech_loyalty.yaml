@@ -1,0 +1,81 @@
+name: fintech_loyalty
+domain: fintech_loyalty
+owner: fintech-data@ocean.local
+description: Loyalty point accruals, redemptions, promo grants, and card payment CDC events.
+ingestion_mode: batch_cdc
+source:
+  format: json
+  location: s3a://landing/fintech_loyalty/*.jsonl
+target:
+  bronze_table: ocean.bronze.fintech_loyalty
+  silver_table: ocean.silver.fintech_loyalty
+  dlq_table: ocean.quarantine.dlq_events
+primary_key: txn_id
+event_time_column: event_ts
+dedup_order_column: updated_at
+partition_by:
+  - days(event_ts)
+allow_schema_evolution: true
+pii_columns:
+  - raw_card_number
+  - customer_email
+schedule: "0 */2 * * *"
+schema:
+  - name: txn_id
+    type: string
+    nullable: false
+    description: Unique FinTech/loyalty transaction identifier.
+  - name: ecosystem_user_id
+    type: string
+    nullable: false
+    description: Cross-domain unified user identifier.
+  - name: event_type
+    type: string
+    nullable: false
+    description: Transaction type (points_accrual, points_redemption, card_payment, promo_grant).
+  - name: points_delta
+    type: int
+    nullable: false
+    description: Signed loyalty points delta.
+  - name: fintech_spend_usd
+    type: double
+    nullable: false
+    description: FinTech card transaction spend amount in USD.
+  - name: campaign_id
+    type: string
+    nullable: true
+    description: Associated promotional campaign ID.
+  - name: raw_card_number
+    type: string
+    nullable: true
+    description: Raw 16-digit synthetic card number (PII - tokenized in Silver).
+  - name: customer_email
+    type: string
+    nullable: true
+    description: Raw customer email address (PII - tokenized in Silver).
+  - name: cdc_op
+    type: string
+    nullable: false
+    description: Change data capture operation (INSERT, UPDATE).
+  - name: event_ts
+    type: timestamp
+    nullable: false
+    description: Transaction event timestamp.
+  - name: updated_at
+    type: timestamp
+    nullable: false
+    description: CDC commit timestamp for deduplication.
+quality_rules:
+  non_negative_columns:
+    - fintech_spend_usd
+  required_columns:
+    - txn_id
+    - ecosystem_user_id
+    - event_ts
+    - event_type
+  allowed_values:
+    event_type:
+      - points_accrual
+      - points_redemption
+      - card_payment
+      - promo_grant

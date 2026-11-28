@@ -1,0 +1,76 @@
+name: clickstream_events
+domain: user_behavior
+owner: growth-telemetry@ocean.local
+description: High-frequency real-time clickstream telemetry ingested from Redpanda/Kafka.
+ingestion_mode: stream
+source:
+  format: kafka
+  topic: clickstream.events
+  bootstrap_servers: redpanda:9092
+target:
+  bronze_table: ocean.bronze.clickstream_events
+  silver_table: ocean.silver.clickstream_events
+  dlq_table: ocean.quarantine.dlq_events
+primary_key: event_id
+event_time_column: event_ts
+dedup_order_column: event_ts
+partition_by:
+  - days(event_ts)
+allow_schema_evolution: true
+pii_columns:
+  - customer_ip
+  - user_email
+schedule: "@continuous"
+schema:
+  - name: event_id
+    type: string
+    nullable: false
+    description: Unique UUID per clickstream event.
+  - name: ecosystem_user_id
+    type: string
+    nullable: false
+    description: Cross-domain unified user identifier.
+  - name: session_id
+    type: string
+    nullable: false
+    description: User session identifier.
+  - name: event_type
+    type: string
+    nullable: false
+    description: Event action (page_view, search, add_to_cart, checkout_start).
+  - name: product_id
+    type: string
+    nullable: true
+    description: Target product identifier when applicable.
+  - name: search_query
+    type: string
+    nullable: true
+    description: User search query string.
+  - name: event_ts
+    type: timestamp
+    nullable: false
+    description: Client-side event timestamp.
+  - name: customer_ip
+    type: string
+    nullable: true
+    description: Raw IPv4 client IP (PII - tokenized in Silver).
+  - name: user_email
+    type: string
+    nullable: true
+    description: Raw user email (PII - tokenized in Silver).
+  - name: device_type
+    type: string
+    nullable: true
+    description: Client platform (ios, android, web).
+quality_rules:
+  required_columns:
+    - event_id
+    - ecosystem_user_id
+    - event_ts
+    - event_type
+  allowed_values:
+    event_type:
+      - page_view
+      - search
+      - add_to_cart
+      - checkout_start

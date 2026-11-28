@@ -1,0 +1,83 @@
+name: ecommerce_orders
+domain: ecommerce
+owner: data-platform-team@ocean.local
+description: Transactional E-Commerce orders synced on scheduled batch intervals from operational store.
+ingestion_mode: batch
+source:
+  format: json
+  location: s3a://landing/ecommerce_orders/*.jsonl
+target:
+  bronze_table: ocean.bronze.ecommerce_orders
+  silver_table: ocean.silver.ecommerce_orders
+  dlq_table: ocean.quarantine.dlq_events
+primary_key: order_id
+event_time_column: order_ts
+dedup_order_column: updated_at
+partition_by:
+  - days(order_ts)
+allow_schema_evolution: true
+pii_columns:
+  - customer_email
+  - customer_phone
+schedule: "0 */6 * * *"
+schema:
+  - name: order_id
+    type: string
+    nullable: false
+    description: Unique operational order identifier.
+  - name: ecosystem_user_id
+    type: string
+    nullable: false
+    description: Cross-domain unified user identifier.
+  - name: merchant_id
+    type: string
+    nullable: false
+    description: Foreign key to operational PostgreSQL merchants table.
+  - name: product_id
+    type: string
+    nullable: false
+    description: Foreign key to operational PostgreSQL products table.
+  - name: quantity
+    type: int
+    nullable: false
+    description: Units ordered.
+  - name: order_amount
+    type: double
+    nullable: false
+    description: Gross order value in USD.
+  - name: order_status
+    type: string
+    nullable: false
+    description: Order lifecycle status (delivered, shipped, cancelled).
+  - name: promo_code
+    type: string
+    nullable: true
+    description: Optional loyalty promotional code applied at checkout.
+  - name: customer_email
+    type: string
+    nullable: true
+    description: Raw customer email address (PII - tokenized in Silver).
+  - name: customer_phone
+    type: string
+    nullable: true
+    description: Raw customer phone number (PII - tokenized in Silver).
+  - name: order_ts
+    type: timestamp
+    nullable: false
+    description: Event timestamp when order was placed.
+  - name: fulfillment_ts
+    type: timestamp
+    nullable: true
+    description: Timestamp when order was fulfilled.
+  - name: updated_at
+    type: timestamp
+    nullable: false
+    description: Last operational update timestamp for deduplication.
+quality_rules:
+  non_negative_columns:
+    - order_amount
+    - quantity
+  required_columns:
+    - order_id
+    - ecosystem_user_id
+    - order_ts
