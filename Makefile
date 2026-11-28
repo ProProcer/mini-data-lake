@@ -29,7 +29,7 @@ onboard:
 run-bronze-silver:
 	docker exec spark spark-submit /opt/spark/work-dir/pipelines/spark/ingest_batch.py --dataset ecommerce_orders
 	docker exec spark spark-submit /opt/spark/work-dir/pipelines/spark/ingest_batch.py --dataset fintech_loyalty
-	docker exec spark spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 /opt/spark/work-dir/pipelines/spark/ingest_clickstream_stream.py
+	docker exec spark spark-submit /opt/spark/work-dir/pipelines/spark/ingest_clickstream_stream.py
 
 run-gold:
 	$(DBT) run --profiles-dir pipelines/dbt --project-dir pipelines/dbt
