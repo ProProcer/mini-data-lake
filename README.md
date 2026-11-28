@@ -65,26 +65,26 @@ flowchart LR
 
 ## Core Engineering Capabilities
 
-1. **Declarative Software-Defined Onboarding ([services/onboarding_api/](file:///home/matthew/projects/mini-data-lake/services/onboarding_api/))**
-   - Datasets are declared once in YAML contracts ([config/datasets/](file:///home/matthew/projects/mini-data-lake/config/datasets/)) specifying schemas, ingestion modes (`batch`, `stream`, `batch_cdc`), primary keys, partitioning (`days(...)`), PII columns, and quality constraints.
-   - Pydantic v2 contract validation runs in GitHub Actions CI ([onboarding-ci.yml](file:///home/matthew/projects/mini-data-lake/.github/workflows/onboarding-ci.yml)), FastAPI registers namespaces in the Iceberg REST Catalog, and Airflow ([dynamic_onboarding_dag_factory.py](file:///home/matthew/projects/mini-data-lake/pipelines/airflow/dags/dynamic_onboarding_dag_factory.py)) generates ingestion DAGs dynamically from YAML.
+1. **Declarative Software-Defined Onboarding ([services/onboarding_api/](services/onboarding_api/))**
+   - Datasets are declared once in YAML contracts ([config/datasets/](config/datasets/)) specifying schemas, ingestion modes (`batch`, `stream`, `batch_cdc`), primary keys, partitioning (`days(...)`), PII columns, and quality constraints.
+   - Pydantic v2 contract validation runs in GitHub Actions CI ([onboarding-ci.yml](.github/workflows/onboarding-ci.yml)), FastAPI registers namespaces in the Iceberg REST Catalog, and Airflow ([dynamic_onboarding_dag_factory.py](pipelines/airflow/dags/dynamic_onboarding_dag_factory.py)) generates ingestion DAGs dynamically from YAML.
 
-2. **Resilient Streaming & Batch Ingestion ([pipelines/spark/](file:///home/matthew/projects/mini-data-lake/pipelines/spark/))**
-   - **Dead-Letter Queue (DLQ)**: Corrupt JSON payloads, missing keys, negative amounts, and invalid enums are routed to `ocean.quarantine.dlq_events` with failure reasons and a replay utility ([replay_dlq.py](file:///home/matthew/projects/mini-data-lake/pipelines/spark/replay_dlq.py))—zero job crashes.
+2. **Resilient Streaming & Batch Ingestion ([pipelines/spark/](pipelines/spark/))**
+   - **Dead-Letter Queue (DLQ)**: Corrupt JSON payloads, missing keys, negative amounts, and invalid enums are routed to `ocean.quarantine.dlq_events` with failure reasons and a replay utility ([replay_dlq.py](pipelines/spark/replay_dlq.py))—zero job crashes.
    - **Non-Breaking Schema Evolution**: PySpark Structured Streaming reads `clickstream.events` from Redpanda and evolves Bronze and Silver Iceberg tables mid-stream when new attributes (`device_os_version`, `app_build_number`) appear, preserving historical files with `NULL`s without rewriting existing Parquet files.
    - **Deterministic PII Tokenization**: Sensitive columns (`customer_email`, `customer_phone`, `user_email`, `customer_ip`, `raw_card_number`) exist only in restricted Bronze storage and are deterministically hashed (`tok_<sha256>`) before Silver.
 
-3. **Zero-Copy Trino Federation, dbt Gold Layer & Quality Gates ([pipelines/dbt/](file:///home/matthew/projects/mini-data-lake/pipelines/dbt/))**
+3. **Zero-Copy Trino Federation, dbt Gold Layer & Quality Gates ([pipelines/dbt/](pipelines/dbt/))**
    - `gold_orders_enriched` performs a live federated SQL join in Trino across Iceberg Silver orders and operational PostgreSQL (`merchants`, `products`, `active_campaigns`).
-   - `customer_360`, `cross_service_funnel`, `causal_panel_did`, `causal_weekly_trends`, and `ml_features_pit` are modeled in dbt and gated by 17 dbt tests + 11 declarative quality gates ([run_quality_gates.py](file:///home/matthew/projects/mini-data-lake/pipelines/quality/run_quality_gates.py)) orchestrated in Airflow ([mini_data_ocean_medallion_dag.py](file:///home/matthew/projects/mini-data-lake/pipelines/airflow/dags/mini_data_ocean_medallion_dag.py)).
+   - `customer_360`, `cross_service_funnel`, `causal_panel_did`, `causal_weekly_trends`, and `ml_features_pit` are modeled in dbt and gated by 17 dbt tests + 11 declarative quality gates ([run_quality_gates.py](pipelines/quality/run_quality_gates.py)) orchestrated in Airflow ([mini_data_ocean_medallion_dag.py](pipelines/airflow/dags/mini_data_ocean_medallion_dag.py)).
 
-4. **Point-in-Time ML Features & Causal Inference ([analytics/](file:///home/matthew/projects/mini-data-lake/analytics/))**
+4. **Point-in-Time ML Features & Causal Inference ([analytics/](analytics/))**
    - `ml_features_pit` constructs temporal ASOF lookback windows (`event_ts <= label_ts`) with automated tests verifying zero future data leakage.
-   - [causal_inference.py](file:///home/matthew/projects/mini-data-lake/analytics/causal_inference.py) evaluates whether `CAMP_LOYALTY_2X` bonus loyalty points causally lift FinTech spending using Difference-in-Differences (OLS + HC3 robust SEs), parallel-trends diagnostics, and DoWhy Propensity Score Matching with refutation checks.
+   - [causal_inference.py](analytics/causal_inference.py) evaluates whether `CAMP_LOYALTY_2X` bonus loyalty points causally lift FinTech spending using Difference-in-Differences (OLS + HC3 robust SEs), parallel-trends diagnostics, and DoWhy Propensity Score Matching with refutation checks.
 
-5. **Governed OpenAI Text-to-SQL Analyst ([services/llm_analyst/](file:///home/matthew/projects/mini-data-lake/services/llm_analyst/))**
+5. **Governed OpenAI Text-to-SQL Analyst ([services/llm_analyst/](services/llm_analyst/))**
    - Connects OpenAI (`gpt-6-luna`, with deterministic fallback when key is unset) to live Trino catalog metadata & dbt documentation.
-   - Enforces a `sqlglot` Trino-dialect AST guardrail ([guardrail.py](file:///home/matthew/projects/mini-data-lake/services/llm_analyst/guardrail.py)) permitting only read-only `SELECT`/`WITH` queries on allowlisted `iceberg.gold.*` and non-PII `postgres.public.*` tables, blocking Bronze/Silver/Quarantine access and raw PII columns, auto-enforcing `LIMIT 100`, and auditing every prompt/SQL verdict to JSONL.
+   - Enforces a `sqlglot` Trino-dialect AST guardrail ([guardrail.py](services/llm_analyst/guardrail.py)) permitting only read-only `SELECT`/`WITH` queries on allowlisted `iceberg.gold.*` and non-PII `postgres.public.*` tables, blocking Bronze/Silver/Quarantine access and raw PII columns, auto-enforcing `LIMIT 100`, and auditing every prompt/SQL verdict to JSONL.
 
 ---
 
@@ -104,7 +104,7 @@ flowchart LR
 
 ## Quantitative Evaluation Benchmarks
 
-All metrics below are directly measured from the running local stack via [run_benchmarks.py](file:///home/matthew/projects/mini-data-lake/benchmarks/run_benchmarks.py) (full JSON in [benchmark_summary.json](file:///home/matthew/projects/mini-data-lake/benchmarks/results/benchmark_summary.json) and [BENCHMARKS.md](file:///home/matthew/projects/mini-data-lake/benchmarks/results/BENCHMARKS.md)).
+All metrics below are directly measured from the running local stack via [run_benchmarks.py](benchmarks/run_benchmarks.py) (full JSON in [benchmark_summary.json](benchmarks/results/benchmark_summary.json) and [BENCHMARKS.md](benchmarks/results/BENCHMARKS.md)).
 
 ### 1. Query & Storage Optimization (Iceberg Compaction & Partition Pruning)
 Simulated 4 streaming micro-batch appends into `ocean.silver.clickstream_bench` (`114,000` rows) before and after `CALL ocean.system.rewrite_data_files(...)`:
@@ -124,7 +124,7 @@ Simulated 4 streaming micro-batch appends into `ocean.silver.clickstream_bench` 
 
 ### 3. Zero-Leakage ML Verification & LightGBM Baseline
 - **Point-in-Time Snapshot Rows**: `14,000` (`2,000` users x `7` weekly snapshots in `iceberg.gold.ml_features_pit`).
-- **Temporal Leakage Violations** (`max_feature_event_ts > label_ts`): **`0`** (verified via dbt singular test, Soda-style quality gate, and [test_zero_leakage.py](file:///home/matthew/projects/mini-data-lake/tests/integration/test_zero_leakage.py)).
+- **Temporal Leakage Violations** (`max_feature_event_ts > label_ts`): **`0`** (verified via dbt singular test, Soda-style quality gate, and [test_zero_leakage.py](tests/integration/test_zero_leakage.py)).
 - **LightGBM 14-Day Retention Baseline** (temporal split `train < 2026-10-03`, `test >= 2026-10-03`): **`ROC-AUC = 0.7442`**, **`PR-AUC = 0.5281`**, **`F1 = 0.4343`**.
 
 ### 4. End-to-End Business Impact (Naive Correlation vs. Causal DiD & DoWhy PSM)
@@ -140,7 +140,7 @@ High-engagement users self-selected into the 2x loyalty promotion (`Treated = 70
 ![Parallel Trends Diagnostic](docs/assets/parallel_trends.png)
 ![Naive vs Causal Spend Lift](docs/assets/naive_vs_causal.png)
 
-Full interactive analysis is in the executed notebook: [causal_lift_and_ml.ipynb](file:///home/matthew/projects/mini-data-lake/analytics/notebooks/causal_lift_and_ml.ipynb).
+Full interactive analysis is in the executed notebook: [causal_lift_and_ml.ipynb](analytics/notebooks/causal_lift_and_ml.ipynb).
 
 ---
 
@@ -187,11 +187,11 @@ make lint                # Run ruff linter
 
 ## Optional GCP Hybrid Mirror (GCS + BigQuery / BigLake)
 
-See [cloud/gcp/README.md](file:///home/matthew/projects/mini-data-lake/cloud/gcp/README.md) and [sync_to_gcp.py](file:///home/matthew/projects/mini-data-lake/cloud/gcp/sync_to_gcp.py):
+See [cloud/gcp/README.md](cloud/gcp/README.md) and [sync_to_gcp.py](cloud/gcp/sync_to_gcp.py):
 ```bash
 make gcp-sync
 ```
-- Verified export & upload of active Gold Parquet snapshots (`customer_360` = 2,000 rows, `cross_service_funnel` = 92 rows, `ml_features_pit` = 14,000 rows) to `gs://mini-data-lake-iceberg-mirror/gold/*/snapshot.parquet`, creation of BigQuery dataset `mini_data_ocean_gold`, Cloud Resource BigLake connection (`mini-data-lake-conn`), and external table registrations in [gcp_mirror_verification.json](file:///home/matthew/projects/mini-data-lake/benchmarks/results/gcp_mirror_verification.json) *(note: interactive BigQuery `SELECT` jobs on project `mini-data-lake` are restricted by the GCP organization's `allowedPolicyMemberDomains` policy on temporary query datasets)*.
+- Verified export & upload of active Gold Parquet snapshots (`customer_360` = 2,000 rows, `cross_service_funnel` = 92 rows, `ml_features_pit` = 14,000 rows) to `gs://mini-data-lake-iceberg-mirror/gold/*/snapshot.parquet`, creation of BigQuery dataset `mini_data_ocean_gold`, Cloud Resource BigLake connection (`mini-data-lake-conn`), and external table registrations in [gcp_mirror_verification.json](benchmarks/results/gcp_mirror_verification.json) *(note: interactive BigQuery `SELECT` jobs on project `mini-data-lake` are restricted by the GCP organization's `allowedPolicyMemberDomains` policy on temporary query datasets)*.
 
 ---
 
@@ -213,9 +213,7 @@ make gcp-sync
 │   ├── postgres/init.sql                 # Operational DB seed (merchants, products, campaigns)
 │   ├── spark/spark-defaults.conf         # Iceberg REST + MinIO S3A Spark configuration
 │   └── trino/catalog/*.properties        # Federated Trino Iceberg + Postgres catalogs
-├── docs/
-│   ├── assets/                           # Generated causal & parallel-trends charts
-│   └── DEMO_SCRIPT.md                    # 2-minute timestamped screen-recording walkthrough
+├── docs/assets/                          # Generated causal & parallel-trends charts
 ├── pipelines/
 │   ├── airflow/dags/                     # Dynamic YAML DAG factory + master medallion DAG
 │   ├── dbt/                              # Gold models, Trino profiles, singular leakage/PII tests
@@ -230,9 +228,3 @@ make gcp-sync
 ├── Makefile                              # End-to-end developer workflow commands
 └── pyproject.toml                        # Dependencies & ruff/pytest configuration
 ```
-
----
-
-## Demo Recording Guide
-
-Ready to record the 2-minute portfolio walkthrough? Follow the timestamped script in [docs/DEMO_SCRIPT.md](file:///home/matthew/projects/mini-data-lake/docs/DEMO_SCRIPT.md).
