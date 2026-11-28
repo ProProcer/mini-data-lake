@@ -1,0 +1,46 @@
+{
+  "synced_at": "2026-11-28T01:36:04.005578+00:00",
+  "project_id": "mini-data-lake",
+  "region": "us-central1",
+  "gcs_bucket": "mini-data-lake-iceberg-mirror",
+  "bucket_status": "exists",
+  "gcs_mirror_status": "verified",
+  "bq_dataset": "mini_data_ocean_gold",
+  "dataset_status": "exists",
+  "bigquery_status": "tables_registered_query_blocked_by_org_policy",
+  "bigquery_error": "403 IAM setPolicy failed for Dataset mini-data-lake:_7aa86cbac658a0adbc7fea0e28190b5ee0a5da7c: One or more users named in the policy do not belong to a permitted customer.; reason: policyViolation, message: IAM setPolicy failed for Dataset mini-data-lake:_7aa86cbac658a0adbc7fea0e28190b5ee0a5da7c: One or more users named in the policy do not belong to a permitted customer.\n\nLocation: us-central1\nJob ID: 4d03ccb8-e295-44fc-a2e0-234c1466215d\n",
+  "biglake_connection": "projects/782064632040/locations/us-central1/connections/mini-data-lake-conn",
+  "tables": [
+    {
+      "table": "customer_360",
+      "gcs_uri": "gs://mini-data-lake-iceberg-mirror/gold/customer_360/snapshot.parquet",
+      "local_trino_rows": 2000,
+      "file_bytes": 279415,
+      "gcs_uploaded": true,
+      "bigquery_table": "mini-data-lake.mini_data_ocean_gold.customer_360",
+      "table_mode": "bigquery_gcs_external",
+      "bigquery_rows": null
+    },
+    {
+      "table": "cross_service_funnel",
+      "gcs_uri": "gs://mini-data-lake-iceberg-mirror/gold/cross_service_funnel/snapshot.parquet",
+      "local_trino_rows": 92,
+      "file_bytes": 9599,
+      "gcs_uploaded": true,
+      "bigquery_table": "mini-data-lake.mini_data_ocean_gold.cross_service_funnel",
+      "table_mode": "bigquery_gcs_external",
+      "bigquery_rows": null
+    },
+    {
+      "table": "ml_features_pit",
+      "gcs_uri": "gs://mini-data-lake-iceberg-mirror/gold/ml_features_pit/snapshot.parquet",
+      "local_trino_rows": 14000,
+      "file_bytes": 311169,
+      "gcs_uploaded": true,
+      "bigquery_table": "mini-data-lake.mini_data_ocean_gold.ml_features_pit",
+      "table_mode": "bigquery_gcs_external",
+      "bigquery_rows": null
+    }
+  ],
+  "bigquery_verification_query": []
+}

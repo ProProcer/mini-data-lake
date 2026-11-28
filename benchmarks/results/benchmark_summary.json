@@ -1,0 +1,74 @@
+{
+  "generated_at": "2026-11-28T01:31:32.457869+00:00",
+  "benchmark_1_query_storage": {
+    "before_compaction_files": {
+      "files": 368,
+      "total_bytes": 14128504
+    },
+    "after_compaction_files": {
+      "files": 92,
+      "total_bytes": 4222158
+    },
+    "file_count_reduction_pct": 75.0,
+    "before_compaction_full_scan": {
+      "median_wall_ms": 596.76,
+      "median_elapsed_ms": 576.0,
+      "physical_input_bytes": 14128504,
+      "processed_rows": 114000
+    },
+    "before_compaction_7d_pruned": {
+      "median_wall_ms": 175.76,
+      "median_elapsed_ms": 155.0,
+      "physical_input_bytes": 1070586,
+      "processed_rows": 8644
+    },
+    "after_compaction_full_scan": {
+      "median_wall_ms": 233.31,
+      "median_elapsed_ms": 214.0,
+      "physical_input_bytes": 4222158,
+      "processed_rows": 114000
+    },
+    "after_compaction_7d_pruned": {
+      "median_wall_ms": 144.48,
+      "median_elapsed_ms": 128.0,
+      "physical_input_bytes": 315503,
+      "processed_rows": 8644
+    },
+    "partition_pruning_bytes_reduction_pct": 92.42
+  },
+  "benchmark_2_resilience": {
+    "clickstream_malformed_rate_injected": 0.05,
+    "clickstream_malformed_injected": 1500,
+    "clickstream_dlq_captured": 1500,
+    "dlq_capture_rate_pct": 100.0,
+    "dlq_by_dataset": {
+      "clickstream_events": 1500,
+      "ecommerce_orders": 301,
+      "fintech_loyalty": 274
+    },
+    "schema_evolution_total_rows": 28500,
+    "schema_evolution_evolved_rows": 11400,
+    "schema_evolution_historical_null_rows": 17100,
+    "gold_customer_360_rows_intact": 2000,
+    "pipeline_crashes": 0
+  },
+  "benchmark_3_zero_leakage": {
+    "total_feature_snapshots": 14000,
+    "leakage_violations": 0,
+    "lightgbm_roc_auc": 0.7442,
+    "lightgbm_pr_auc": 0.5281
+  },
+  "benchmark_4_business_impact": {
+    "true_dgp_lift_spend_usd": 18.0,
+    "naive_spend_diff_usd": 36.9365,
+    "did_spend_ols_usd": 16.9557,
+    "did_spend_ci_95": [
+      12.6458,
+      21.2656
+    ],
+    "dowhy_psm_att_usd": 23.0964,
+    "selection_bias_inflation_usd": 19.9808,
+    "parallel_trends_pvalue": 0.4382,
+    "parallel_trends_supported": true
+  }
+}
