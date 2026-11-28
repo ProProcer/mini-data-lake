@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -95,7 +96,8 @@ def validate_sql(sql: str, default_limit: int = 100) -> GuardrailVerdict:
     try:
         statements = sqlglot.parse(cleaned, read="trino")
     except Exception as exc:
-        return GuardrailVerdict(False, f"SQL syntax error: {exc}", None, [], ["syntax_parse"])
+        clean_err = re.sub(r"\x1b\[[0-9;]*m", "", str(exc))
+        return GuardrailVerdict(False, f"SQL syntax error: {clean_err}", None, [], ["syntax_parse"])
 
     if len(statements) != 1 or statements[0] is None:
         return GuardrailVerdict(

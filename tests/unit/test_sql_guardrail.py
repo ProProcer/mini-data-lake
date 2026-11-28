@@ -48,3 +48,10 @@ def test_blocks_writes_and_multi_statements(tmp_path: Path):
     entries = read_audit_log(audit_path=audit_file)
     assert len(entries) == 1
     assert entries[0]["verdict"]["allowed"] is True
+
+
+def test_strips_ansi_codes_from_syntax_errors():
+    v = validate_sql("SELECT * FROM iceberg.gold.customer_360 GROUP BY 1 ORDER BY 1 invalid_token_here")
+    assert not v.allowed
+    assert v.policy_checks == ["syntax_parse"]
+    assert "\x1b[" not in v.reason

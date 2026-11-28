@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from typing import Any
@@ -32,6 +33,8 @@ def _strip_markdown_sql(text: str) -> str:
     match = re.search(r"```(?:sql)?\s*(.*?)```", cleaned, flags=re.DOTALL | re.IGNORECASE)
     if match:
         cleaned = match.group(1).strip()
+    # Drop stray non-ASCII sampling tokens (e.g. Gujarati/CJK artifacts) outside SQL quotes
+    cleaned = re.sub(r"[^\x00-\x7F]+", "", cleaned).strip()
     return cleaned
 
 
@@ -98,11 +101,32 @@ def generate_sql(
         )
 
     client = OpenAI(api_key=api_key)
-    create_kwargs: dict[str, Any] = {"model": model_name, "messages": messages}
+    create_kwargs: dict[str, Any] = {
+        "model": model_name,
+        "messages": messages,
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "trino_sql_output",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {"sql": {"type": "string"}},
+                    "required": ["sql"],
+                    "additionalProperties": False,
+                },
+            },
+        },
+    }
     if model_name.startswith("gpt-4"):
         create_kwargs["temperature"] = 0
     resp = client.chat.completions.create(**create_kwargs)
-    sql = _strip_markdown_sql(resp.choices[0].message.content or "")
+    content = (resp.choices[0].message.content or "").strip()
+    try:
+        parsed = json.loads(content)
+        sql = _strip_markdown_sql(str(parsed.get("sql", "")))
+    except Exception:
+        sql = _strip_markdown_sql(content)
     return sql, model_name
 
 
@@ -112,6 +136,23 @@ def ask(question: str, execute: bool = True, model: str | None = None) -> dict[s
 
     raw_sql, model_used = generate_sql(question, catalog_prompt, model=model)
     verdict: GuardrailVerdict = validate_sql(raw_sql)
+
+    # Retry once ONLY on pure SQL syntax parse failure (never on security/schema/PII blocks)
+    if (
+        not verdict.allowed
+        and verdict.policy_checks == ["syntax_parse"]
+        and model_used != "deterministic-fallback"
+    ):
+        retry_sql, _ = generate_sql(
+            question,
+            catalog_prompt,
+            prior_error=verdict.reason,
+            prior_sql=raw_sql,
+            model=model_used,
+        )
+        retry_verdict = validate_sql(retry_sql)
+        if retry_verdict.allowed or retry_verdict.policy_checks != ["syntax_parse"]:
+            raw_sql, verdict = retry_sql, retry_verdict
 
     if not verdict.allowed or not verdict.safe_sql:
         log_audit_event(question, raw_sql, verdict, model_used, row_count=0)
