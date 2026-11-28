@@ -1,0 +1,53 @@
+{
+  "total_rows": 14000,
+  "train_rows": 10000,
+  "test_rows": 4000,
+  "temporal_split_ts": "2026-10-03 00:00:00+00:00",
+  "leakage_violations": 0,
+  "positive_rate_test": 0.325,
+  "roc_auc": 0.7442,
+  "pr_auc": 0.5281,
+  "f1_score": 0.4343,
+  "top_feature_importances": [
+    {
+      "feature": "points_balance_pit",
+      "split_importance": 1696
+    },
+    {
+      "feature": "ecommerce_spend_30d",
+      "split_importance": 1408
+    },
+    {
+      "feature": "fintech_spend_30d",
+      "split_importance": 1147
+    },
+    {
+      "feature": "days_since_last_click",
+      "split_importance": 458
+    },
+    {
+      "feature": "orders_30d",
+      "split_importance": 376
+    },
+    {
+      "feature": "clicks_14d",
+      "split_importance": 313
+    },
+    {
+      "feature": "fintech_txns_30d",
+      "split_importance": 214
+    },
+    {
+      "feature": "searches_14d",
+      "split_importance": 157
+    },
+    {
+      "feature": "add_to_cart_14d",
+      "split_importance": 147
+    },
+    {
+      "feature": "promo_exposed_pit",
+      "split_importance": 84
+    }
+  ]
+}

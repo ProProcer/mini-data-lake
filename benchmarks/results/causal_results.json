@@ -1,0 +1,44 @@
+{
+  "true_dgp_lift_spend_usd": 18.0,
+  "true_dgp_lift_retention": 0.08,
+  "did_and_naive": {
+    "n_users": 2000,
+    "treated_users": 708,
+    "control_users": 1292,
+    "naive_spend_diff_usd": 36.9365,
+    "naive_retention_diff": 0.2138,
+    "did_spend_2x2_usd": 16.9557,
+    "did_spend_ols_usd": 16.9557,
+    "did_spend_se": 2.199,
+    "did_spend_ci_95": [
+      12.6458,
+      21.2656
+    ],
+    "did_spend_pvalue": 0.0,
+    "did_retention_2x2": 0.068,
+    "did_retention_ols": 0.068,
+    "did_retention_pvalue": 0.01083274,
+    "cohort_means": {
+      "treated_pre_spend": 42.46,
+      "treated_post_spend": 61.92,
+      "control_pre_spend": 22.48,
+      "control_post_spend": 24.98
+    }
+  },
+  "parallel_trends": {
+    "pre_interaction_coef": 0.0776,
+    "pre_interaction_pvalue": 0.4382,
+    "parallel_trends_supported": true
+  },
+  "dowhy": {
+    "dowhy_psm_att_usd": 23.0964,
+    "dowhy_linear_ate_usd": 23.7959,
+    "refutations": {
+      "random_common_cause_new_effect": 23.7986,
+      "placebo_treatment_new_effect": -0.275,
+      "placebo_pvalue": 0.4381,
+      "data_subset_new_effect": 24.0654
+    }
+  },
+  "selection_bias_inflation_usd": 19.9808
+}
