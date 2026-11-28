@@ -1,6 +1,6 @@
 # Mini Data Ocean: Multi-Domain Apache Iceberg Lakehouse & AI-Empowered Analytics Platform
 
-An end-to-end, portfolio-grade **Data Lakehouse** and **Governed AI Analytics** platform running locally via Docker Compose for **$0** (with an optional hybrid mirror to **Google Cloud Storage & BigQuery/BigLake**). Built to mirror the architectural shift from siloed data lakes/warehouses to a unified **Apache Iceberg** lakehouse with software-defined YAML onboarding, point-in-time ML features, causal inference, and audited LLM Text-to-SQL over **Trino**.
+An end-to-end, **Data Lakehouse** and **Governed AI Analytics** platform running locally via Docker Compose for **$0** (with an optional hybrid mirror to **Google Cloud Storage & BigQuery/BigLake**). Built to mirror the architectural shift from siloed data lakes/warehouses to a unified **Apache Iceberg** lakehouse with software-defined YAML onboarding, point-in-time ML features, causal inference, and audited LLM Text-to-SQL over **Trino**.
 
 ---
 
