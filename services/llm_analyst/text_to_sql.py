@@ -68,9 +68,15 @@ def _fallback_sql(question: str) -> str:
     )
 
 
-def generate_sql(question: str, catalog_prompt: str, prior_error: str | None = None, prior_sql: str | None = None) -> tuple[str, str]:
+def generate_sql(
+    question: str,
+    catalog_prompt: str,
+    prior_error: str | None = None,
+    prior_sql: str | None = None,
+    model: str | None = None,
+) -> tuple[str, str]:
     api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    model_name = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+    model_name = (model or os.getenv("OPENAI_MODEL", "gpt-6-luna")).strip() or "gpt-6-luna"
 
     if not api_key or api_key == "your-openai-api-key-here":
         return _fallback_sql(question), "deterministic-fallback"
@@ -92,20 +98,19 @@ def generate_sql(question: str, catalog_prompt: str, prior_error: str | None = N
         )
 
     client = OpenAI(api_key=api_key)
-    resp = client.chat.completions.create(
-        model=model_name,
-        temperature=0,
-        messages=messages,
-    )
+    create_kwargs: dict[str, Any] = {"model": model_name, "messages": messages}
+    if model_name.startswith("gpt-4"):
+        create_kwargs["temperature"] = 0
+    resp = client.chat.completions.create(**create_kwargs)
     sql = _strip_markdown_sql(resp.choices[0].message.content or "")
     return sql, model_name
 
 
-def ask(question: str, execute: bool = True) -> dict[str, Any]:
+def ask(question: str, execute: bool = True, model: str | None = None) -> dict[str, Any]:
     tables = fetch_governed_catalog()
     catalog_prompt = format_catalog_prompt(tables)
 
-    raw_sql, model_used = generate_sql(question, catalog_prompt)
+    raw_sql, model_used = generate_sql(question, catalog_prompt, model=model)
     verdict: GuardrailVerdict = validate_sql(raw_sql)
 
     if not verdict.allowed or not verdict.safe_sql:
@@ -144,7 +149,13 @@ def ask(question: str, execute: bool = True) -> dict[str, Any]:
         df = query_trino_df(verdict.safe_sql, catalog="iceberg", schema="gold")
     except Exception as exc:
         if model_used != "deterministic-fallback":
-            retry_sql, _ = generate_sql(question, catalog_prompt, prior_error=str(exc), prior_sql=verdict.safe_sql)
+            retry_sql, _ = generate_sql(
+                question,
+                catalog_prompt,
+                prior_error=str(exc),
+                prior_sql=verdict.safe_sql,
+                model=model_used,
+            )
             retry_verdict = validate_sql(retry_sql)
             if retry_verdict.allowed and retry_verdict.safe_sql:
                 raw_sql, verdict = retry_sql, retry_verdict

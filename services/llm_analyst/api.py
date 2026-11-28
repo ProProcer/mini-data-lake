@@ -18,6 +18,7 @@ app = FastAPI(
 class AskRequest(BaseModel):
     question: str
     execute: bool = True
+    model: str | None = None
 
 
 @app.get("/health")
@@ -39,4 +40,4 @@ def get_audit(limit: int = 25) -> dict:
 
 @app.post("/ask")
 def post_ask(req: AskRequest) -> dict:
-    return ask(req.question, execute=req.execute)
+    return ask(req.question, execute=req.execute, model=req.model)

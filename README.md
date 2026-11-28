@@ -83,7 +83,7 @@ flowchart LR
    - [causal_inference.py](file:///home/matthew/projects/mini-data-lake/analytics/causal_inference.py) evaluates whether `CAMP_LOYALTY_2X` bonus loyalty points causally lift FinTech spending using Difference-in-Differences (OLS + HC3 robust SEs), parallel-trends diagnostics, and DoWhy Propensity Score Matching with refutation checks.
 
 5. **Governed OpenAI Text-to-SQL Analyst ([services/llm_analyst/](file:///home/matthew/projects/mini-data-lake/services/llm_analyst/))**
-   - Connects OpenAI (`gpt-4o-mini`, with deterministic fallback when key is unset) to live Trino catalog metadata & dbt documentation.
+   - Connects OpenAI (`gpt-6-luna`, with deterministic fallback when key is unset) to live Trino catalog metadata & dbt documentation.
    - Enforces a `sqlglot` Trino-dialect AST guardrail ([guardrail.py](file:///home/matthew/projects/mini-data-lake/services/llm_analyst/guardrail.py)) permitting only read-only `SELECT`/`WITH` queries on allowlisted `iceberg.gold.*` and non-PII `postgres.public.*` tables, blocking Bronze/Silver/Quarantine access and raw PII columns, auto-enforcing `LIMIT 100`, and auditing every prompt/SQL verdict to JSONL.
 
 ---
@@ -97,7 +97,7 @@ flowchart LR
 | Lakehouse Storage & Format | MinIO (S3), Apache Iceberg 1.8 (REST Catalog `1.6.0`), Parquet |
 | Compute & Federation | Apache Spark 3.5 (PySpark), Trino 464, dbt-trino |
 | Governance & Data Quality | SHA-256 PII Tokenization, Iceberg DLQ, dbt Tests, Declarative YAML Quality Gates |
-| AI, Causal & ML | DoWhy, Statsmodels, LightGBM, OpenAI `gpt-4o-mini`, `sqlglot`, Streamlit |
+| AI, Causal & ML | DoWhy, Statsmodels, LightGBM, OpenAI `gpt-6-luna`, `sqlglot`, Streamlit |
 | Optional Cloud Mirror | Google Cloud Storage (GCS) + BigQuery / BigLake |
 
 ---

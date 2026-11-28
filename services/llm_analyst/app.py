@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pandas as pd
 import streamlit as st
 
@@ -18,6 +20,16 @@ st.caption(
 )
 
 with st.sidebar:
+    st.header("Model Configuration")
+    default_model = os.getenv("OPENAI_MODEL", "gpt-6-luna").strip() or "gpt-6-luna"
+    model_options = [default_model] + [
+        m
+        for m in ["gpt-6-luna", "gpt-6-sol", "gpt-6.2-sol", "gpt-4.1", "gpt-4o-mini"]
+        if m != default_model
+    ]
+    selected_model = st.selectbox("OpenAI Model", model_options, index=0)
+
+    st.divider()
     st.header("Governed Catalog (Allowlisted)")
     try:
         catalog_tables = fetch_governed_catalog()
@@ -63,8 +75,8 @@ with col2:
     )
 
 if run_btn and question.strip():
-    with st.spinner("Translating question, validating SQL policy, and querying Trino..."):
-        res = ask(question.strip(), execute=True)
+    with st.spinner(f"Translating with {selected_model}, validating SQL policy, and querying Trino..."):
+        res = ask(question.strip(), execute=True, model=selected_model)
 
     st.subheader("Generated SQL")
     st.code(res["safe_sql"] or res["raw_sql"], language="sql")
@@ -80,7 +92,11 @@ if run_btn and question.strip():
             num_cols = df.select_dtypes(include="number").columns.tolist()
             cat_cols = [c for c in df.columns if c not in num_cols]
             if len(df) > 1 and num_cols and cat_cols:
-                st.bar_chart(df.set_index(cat_cols[0])[num_cols[0]])
+                x_col = cat_cols[0]
+                if any(tok in x_col.lower() for tok in ("date", "week", "month", "ts")):
+                    st.line_chart(df.set_index(x_col)[num_cols[0]])
+                else:
+                    st.bar_chart(df.set_index(x_col)[num_cols[0]])
     else:
         st.error(f"GUARDRAIL BLOCKED ({res['model_used']}): {res['reason']}")
 
