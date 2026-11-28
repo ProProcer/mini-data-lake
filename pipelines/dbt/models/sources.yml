@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: silver
+    database: iceberg
+    schema: silver
+    description: Cleaned, deduplicated, and PII-tokenized Iceberg Silver tables.
+    tables:
+      - name: ecommerce_orders
+        description: Deduplicated e-commerce order events with hashed email/phone PII.
+      - name: clickstream_events
+        description: Deduplicated real-time clickstream telemetry with evolved schema columns.
+      - name: fintech_loyalty
+        description: Deduplicated FinTech card payment and loyalty point CDC events.
+
+  - name: postgres_ops
+    database: postgres
+    schema: public
+    description: Live operational PostgreSQL tables federated directly via Trino.
+    tables:
+      - name: merchants
+        description: Live merchant dimension table with commission rates and tiers.
+      - name: products
+        description: Live product catalog with unit pricing and inventory counts.
+      - name: active_campaigns
+        description: Live promotional campaign definitions and bonus multipliers.

@@ -1,0 +1,67 @@
+suite_name: mini_data_ocean_silver_gold_quality_gates
+checks:
+  - name: silver_ecommerce_orders_populated
+    layer: silver
+    sql: "SELECT COUNT(*) FROM iceberg.silver.ecommerce_orders"
+    operator: ">="
+    expected: 14000
+
+  - name: silver_clickstream_events_populated
+    layer: silver
+    sql: "SELECT COUNT(*) FROM iceberg.silver.clickstream_events"
+    operator: ">="
+    expected: 25000
+
+  - name: silver_fintech_loyalty_populated
+    layer: silver
+    sql: "SELECT COUNT(*) FROM iceberg.silver.fintech_loyalty"
+    operator: ">="
+    expected: 13000
+
+  - name: dlq_captured_malformed_events
+    layer: quarantine
+    sql: "SELECT COUNT(*) FROM iceberg.quarantine.dlq_events"
+    operator: ">="
+    expected: 2000
+
+  - name: silver_ecommerce_no_duplicates
+    layer: silver
+    sql: "SELECT COUNT(*) - COUNT(DISTINCT order_id) FROM iceberg.silver.ecommerce_orders"
+    operator: "=="
+    expected: 0
+
+  - name: silver_fintech_no_duplicates
+    layer: silver
+    sql: "SELECT COUNT(*) - COUNT(DISTINCT txn_id) FROM iceberg.silver.fintech_loyalty"
+    operator: "=="
+    expected: 0
+
+  - name: silver_clickstream_schema_evolved
+    layer: silver
+    sql: "SELECT COUNT(*) FROM iceberg.silver.clickstream_events WHERE device_os_version IS NOT NULL"
+    operator: ">="
+    expected: 10000
+
+  - name: gold_customer_360_populated
+    layer: gold
+    sql: "SELECT COUNT(*) FROM iceberg.gold.customer_360"
+    operator: "=="
+    expected: 2000
+
+  - name: gold_orders_federated_merchants_joined
+    layer: gold
+    sql: "SELECT COUNT(*) FROM iceberg.gold.gold_orders_enriched WHERE merchant_name IS NULL"
+    operator: "=="
+    expected: 0
+
+  - name: gold_zero_temporal_leakage
+    layer: gold
+    sql: "SELECT COUNT(*) FROM iceberg.gold.ml_features_pit WHERE max_feature_event_ts IS NOT NULL AND max_feature_event_ts > label_ts"
+    operator: "=="
+    expected: 0
+
+  - name: gold_zero_raw_pii_leak
+    layer: gold
+    sql: "SELECT COUNT(*) FROM iceberg.gold.customer_360 WHERE email_hash IS NOT NULL AND (email_hash LIKE '%@%' OR NOT STARTS_WITH(email_hash, 'tok_'))"
+    operator: "=="
+    expected: 0

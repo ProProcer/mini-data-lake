@@ -1,0 +1,97 @@
+{
+  "suite": "mini_data_ocean_silver_gold_quality_gates",
+  "run_at": "2026-11-28T01:22:11.819857+00:00",
+  "total": 11,
+  "passed": 11,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "silver_ecommerce_orders_populated",
+      "layer": "silver",
+      "actual": 15098,
+      "operator": ">=",
+      "expected": 14000,
+      "passed": true
+    },
+    {
+      "name": "silver_clickstream_events_populated",
+      "layer": "silver",
+      "actual": 28500,
+      "operator": ">=",
+      "expected": 25000,
+      "passed": true
+    },
+    {
+      "name": "silver_fintech_loyalty_populated",
+      "layer": "silver",
+      "actual": 13701,
+      "operator": ">=",
+      "expected": 13000,
+      "passed": true
+    },
+    {
+      "name": "dlq_captured_malformed_events",
+      "layer": "quarantine",
+      "actual": 2075,
+      "operator": ">=",
+      "expected": 2000,
+      "passed": true
+    },
+    {
+      "name": "silver_ecommerce_no_duplicates",
+      "layer": "silver",
+      "actual": 0,
+      "operator": "==",
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "silver_fintech_no_duplicates",
+      "layer": "silver",
+      "actual": 0,
+      "operator": "==",
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "silver_clickstream_schema_evolved",
+      "layer": "silver",
+      "actual": 11400,
+      "operator": ">=",
+      "expected": 10000,
+      "passed": true
+    },
+    {
+      "name": "gold_customer_360_populated",
+      "layer": "gold",
+      "actual": 2000,
+      "operator": "==",
+      "expected": 2000,
+      "passed": true
+    },
+    {
+      "name": "gold_orders_federated_merchants_joined",
+      "layer": "gold",
+      "actual": 0,
+      "operator": "==",
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "gold_zero_temporal_leakage",
+      "layer": "gold",
+      "actual": 0,
+      "operator": "==",
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "gold_zero_raw_pii_leak",
+      "layer": "gold",
+      "actual": 0,
+      "operator": "==",
+      "expected": 0,
+      "passed": true
+    }
+  ]
+}

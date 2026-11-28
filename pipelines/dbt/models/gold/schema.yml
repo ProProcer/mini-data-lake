@@ -1,0 +1,79 @@
+version: 2
+
+models:
+  - name: gold_orders_enriched
+    description: Federated Gold order mart joining Iceberg Silver orders with live operational PostgreSQL merchants, products, and campaigns.
+    columns:
+      - name: order_id
+        description: Unique E-Commerce order identifier.
+        tests:
+          - unique
+          - not_null
+      - name: ecosystem_user_id
+        description: Unified cross-domain user identifier.
+        tests:
+          - not_null
+      - name: merchant_name
+        description: Merchant name federated from operational PostgreSQL.
+        tests:
+          - not_null
+
+  - name: customer_360
+    description: Unified cross-vertical Customer 360 Gold table uniting E-Commerce, Clickstream, and FinTech/Loyalty metrics with zero raw PII.
+    columns:
+      - name: ecosystem_user_id
+        description: Unified cross-domain user identifier.
+        tests:
+          - unique
+          - not_null
+      - name: promo_exposed
+        description: Binary indicator (1/0) whether user participated in the CAMP_LOYALTY_2X promotion.
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+  - name: cross_service_funnel
+    description: Daily cross-service conversion funnel across Clickstream, E-Commerce, Loyalty, and FinTech.
+    columns:
+      - name: event_date
+        description: Calendar date of funnel metrics.
+        tests:
+          - unique
+          - not_null
+
+  - name: causal_panel_did
+    description: Balanced User x Period (pre/post) panel table for Difference-in-Differences and DoWhy Propensity Score Matching.
+    columns:
+      - name: ecosystem_user_id
+        tests:
+          - not_null
+      - name: period
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["pre", "post"]
+
+  - name: causal_weekly_trends
+    description: Weekly cohort means for treated vs control users to test parallel trends.
+    columns:
+      - name: week_idx
+        tests:
+          - not_null
+
+  - name: ml_features_pit
+    description: Point-in-Time correct ML feature snapshots enforcing event_ts <= label_ts to prevent temporal data leakage.
+    columns:
+      - name: ecosystem_user_id
+        tests:
+          - not_null
+      - name: label_ts
+        tests:
+          - not_null
+      - name: fintech_active_next_14d
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false

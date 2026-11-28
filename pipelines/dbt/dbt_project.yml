@@ -1,0 +1,18 @@
+name: "mini_data_ocean"
+version: "1.0.0"
+config-version: 2
+
+profile: "mini_data_ocean"
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  mini_data_ocean:
+    gold:
+      +materialized: table

@@ -1,0 +1,12 @@
+mini_data_ocean:
+  target: dev
+  outputs:
+    dev:
+      type: trino
+      method: none
+      user: "{{ env_var('TRINO_USER', 'analyst') }}"
+      host: "{{ env_var('DBT_TRINO_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_TRINO_PORT', '8085') | int }}"
+      database: "{{ env_var('TRINO_CATALOG', 'iceberg') }}"
+      schema: gold
+      threads: 4
